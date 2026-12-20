@@ -39,7 +39,7 @@ def coinbase(product, days):
     stop = end - days * 86400
     rows = {}
     while end > stop:
-        start = end - 300 * 1800
+        start = end - 290 * 1800
         url = "https://api.exchange.coinbase.com/products/%s/candles?granularity=1800&start=%s&end=%s" % (
             product, time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(start)), time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(end)))
         for attempt in range(4):
