@@ -26,7 +26,7 @@ open(SITE + "/index.html", "w", encoding="utf-8").write(kv["index.html"])
 open(SITE + "/data.json", "w", encoding="utf-8").write(kv["data.json"])
 live = json.loads(kv["live"]); live["videos"] = []
 json.dump(live, open(SITE + "/live.json", "w", encoding="utf-8"), ensure_ascii=False)
-CSS = """.bar .tabs,.bar .seg,.strip,#analysis-sec .hist-head,.an-ctl,#an-card>p.small,#analysis-sec>.stack:not(.card),.foot{display:none!important}
+CSS = """.sb-tape,.sb-news,.bar .tabs,.bar .seg,.strip,#analysis-sec .hist-head,.an-ctl,#an-card>p.small,#analysis-sec>.stack:not(.card),.foot{display:none!important}
 .wrap{padding:10px 24px 0!important;max-width:none!important;gap:8px!important;min-height:0!important}
 .bar-in{max-width:none!important;padding:10px 24px!important}.bar{position:static!important}
 #film-t{font-family:var(--font-display);font-size:19px;font-weight:500;color:var(--ink);margin-inline-start:18px}
