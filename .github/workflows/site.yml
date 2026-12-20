@@ -1,0 +1,25 @@
+name: site
+
+# Publishes site/ext.js (the markets bar, the news bar and the chronograph dial) to sentibell.com.
+on:
+  push:
+    branches: [main]
+    paths: ["site/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: site
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: node --check site/ext.js
+      - run: python3 deploy_site.py
