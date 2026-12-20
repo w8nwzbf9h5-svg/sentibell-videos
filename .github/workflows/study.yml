@@ -1,0 +1,24 @@
+name: study
+
+# Top 200 table on sentibell.com: scores and the slower columns (200-day average,
+# MACD histogram, support, resistance, volatility). Runs every hour. No secrets.
+on:
+  schedule:
+    - cron: "23 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: study
+  cancel-in-progress: false
+
+jobs:
+  study:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 study.py
