@@ -1,0 +1,70 @@
+name: video
+
+# Three narrated chart videos every weekday for sentibell.com:
+# after the US market close, before the European market opens, and one hour after the US market opens.
+# Each slot has two schedule lines (winter and summer time); run.py skips the one that does not apply.
+on:
+  schedule:
+    - cron: "50 21 * * 1-5"
+    - cron: "50 20 * * 1-5"
+    - cron: "22 15 * * 1-5"
+    - cron: "22 14 * * 1-5"
+    - cron: "12 7 * * 1-5"
+    - cron: "12 6 * * 1-5"
+  workflow_dispatch:
+    inputs:
+      slot:
+        description: Which video to make
+        type: choice
+        options: [close, preeurope, usopen]
+        default: close
+      force:
+        description: Make it even if the site's study was not updated in the last 8 hours
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: video
+  cancel-in-progress: false
+
+jobs:
+  video:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Tools
+        run: |
+          command -v ffmpeg >/dev/null || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
+          pip install -q -r requirements.txt
+          ffmpeg -version | head -1
+          google-chrome --version || true
+      - name: Voice model
+        uses: actions/cache@v4
+        with:
+          path: work/models
+          key: kokoro-v1.0-int8
+      - name: Make and publish the video
+        env:
+          SB_CRON: ${{ github.event.schedule }}
+          SB_SLOT_IN: ${{ inputs.slot }}
+          SB_FORCE: ${{ inputs.force && 'yes' || 'no' }}
+        run: python3 run.py
+      - name: Keep the log if it failed
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: log
+          path: |
+            work/run.log
+            work/out/text.json
+          if-no-files-found: ignore
+          retention-days: 7
