@@ -33,9 +33,40 @@ def fetch(symbol, days):
     return [rows[t] for t in sorted(rows) if t >= stop]
 
 
+def coinbase(product, days):
+    """Coinbase gives 300 candles per request."""
+    end = int(time.time()) // 1800 * 1800 + 1800
+    stop = end - days * 86400
+    rows = {}
+    while end > stop:
+        start = end - 300 * 1800
+        url = "https://api.exchange.coinbase.com/products/%s/candles?granularity=1800&start=%s&end=%s" % (
+            product, time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(start)), time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(end)))
+        for attempt in range(4):
+            try:
+                k = C.get(url, timeout=25)
+                break
+            except Exception:
+                if attempt == 3:
+                    raise
+                time.sleep(2 + 2 * attempt)
+        for x in k:
+            rows[int(x[0]) * 1000] = [int(x[0]) * 1000, float(x[3]), float(x[4])]
+        end = start
+        time.sleep(0.13)
+    return [rows[t] for t in sorted(rows) if t >= stop * 1000]
+
+
 def main():
     days = int(sys.argv[1]) if len(sys.argv) > 1 else 1000
     os.makedirs(os.path.join("data", "intraday"), exist_ok=True)
+    for name, product in (("btc", "BTC-USD"), ("eth", "ETH-USD"), ("usdt", "USDT-USD")):
+        rows = C.safe(name + "-coinbase-30m", lambda: coinbase(product, days))
+        if rows:
+            path = os.path.join("data", "intraday", name + "_coinbase_30m.json.gz")
+            with gzip.open(path, "wt", compresslevel=9) as f:
+                json.dump({"cols": ["openTimeMs", "open", "close"], "rows": rows}, f, separators=(",", ":"))
+            print("%s coinbase: %d candles, %d bytes" % (name, len(rows), os.path.getsize(path)))
     for coin, c in C.COINS.items():
         rows = C.safe(coin + "-30m", lambda: fetch(c["bn"], days))
         if not rows:
