@@ -19,8 +19,10 @@
   function f1(v) { return v.toFixed(1); }
 
   var css = "" +
-    ".sb-tape{height:46px;overflow:hidden;border-bottom:1px solid var(--line);background:#07080a;direction:ltr}" +
-    ".sb-news{display:flex;align-items:center;gap:12px;min-height:38px;padding:6px 20px;border-bottom:1px solid var(--line);background:#0d0e11;font-size:14px;line-height:1.35}" +
+    ".sb-tape{height:46px;overflow:hidden;border-bottom:1px solid var(--line);background:#0f0f0f;direction:ltr}" +
+    ".sb-news{border-bottom:1px solid var(--line);background:#0d0e11;font-size:14px;line-height:1.35}" +
+    ".sb-news-in{max-width:1310px;margin:0 auto;display:flex;align-items:center;gap:12px;min-height:38px;padding:6px 20px}" +
+    "body .bar-in,body .bar .strip{max-width:1310px}" +
     ".sb-news[hidden]{display:none}" +
     ".sb-news.hot{background:linear-gradient(90deg,rgba(214,186,125,.2),rgba(214,186,125,.05) 55%,#0d0e11)}" +
     ".sb-tag{flex:none;display:inline-flex;align-items:center;gap:7px;padding:3px 11px;border-radius:20px;border:1px solid var(--line);color:var(--muted);font-size:11.5px;font-weight:600;letter-spacing:.12em;text-transform:uppercase}" +
@@ -40,12 +42,13 @@
     ".dial>.ch-mid{inset:auto;left:50%;top:50%;transform:translate(-50%,-50%);display:flex;align-items:baseline;gap:.6cqw}" +
     ".dial>.ch-mid #reading{font:400 13cqw/1 var(--font-display)}.dial>.ch-mid small{font-size:2.4cqw}" +
     ".sb-ch text{font-family:var(--font-body);fill:var(--muted)}.sb-ch .num{font-family:var(--font-display);fill:var(--ink)}" +
-    ".sb-ch .lab{font-size:7.2px;letter-spacing:.07em;font-weight:600}.sb-ch .sc.num{font-size:13px;fill:var(--muted)}.sb-ch .sc.num.on{fill:#f4e3b5;font-size:17px}" +
+    ".sb-ch .lab{font-size:8.4px;letter-spacing:.06em;font-weight:600}.sb-ch .sc.num{font-size:13px;fill:var(--muted)}.sb-ch .sc.num.on{fill:#f4e3b5;font-size:17px}" +
     ".sb-ch .gear{fill:none;stroke:rgba(214,186,125,.13);stroke-width:1.2;transform-box:fill-box;transform-origin:center;animation:sbSpin 90s linear infinite}" +
     ".sb-ch .gear.b{animation-duration:60s;animation-direction:reverse}.sb-ch .gear.c{animation-duration:120s}" +
     ".sb-ch .arc{fill:none;stroke-linecap:round;transition:stroke-dasharray .8s cubic-bezier(.2,.8,.2,1)}" +
-    ".sb-ch{direction:ltr}html[lang=ar] .sb-ch .lab{letter-spacing:0;font-size:8.6px;direction:rtl}" +
-    "@media(max-width:700px){.sb-news{padding:6px 12px;gap:8px;font-size:13px}.sb-dots,.sb-item small{display:none}.sb-item a{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}}" +
+    ".sb-ch{direction:ltr}html[lang=ar] .sb-ch .lab{letter-spacing:0;font-size:9.6px;direction:rtl}" +
+    "@media(min-width:801px){.chrono{align-items:start;padding-block:4px 20px}.instrument .seg button{padding:7px 20px}.instrument .dial{margin-top:10px;max-width:clamp(300px,calc(100vh - 272px),520px)}}" +
+    "@media(max-width:700px){.sb-news{font-size:13px}.sb-news-in{padding:6px 12px;gap:8px}.sb-dots,.sb-item small{display:none}.sb-item a{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}}" +
     "@media(prefers-reduced-motion:reduce){.sb-ch .gear,.sb-news.hot .sb-tag i{animation:none}.sb-item,.sb-ch .arc{transition:none}}";
   document.head.appendChild(el("style", null, css));
 
@@ -65,7 +68,7 @@
         { proName: "OANDA:XAGUSD", title: "Silver" }, { proName: "TVC:USOIL", title: "WTI oil" },
         { proName: "FX:EURUSD", title: "EUR/USD" }, { proName: "BITSTAMP:BTCUSD", title: "Bitcoin" }, { proName: "BITSTAMP:ETHUSD", title: "Ether" }
       ],
-      showSymbolLogo: true, isTransparent: true, displayMode: "regular", colorTheme: "dark", locale: tapeLang === "ar" ? "ar_AE" : "en"
+      showSymbolLogo: true, isTransparent: false, displayMode: "regular", colorTheme: "dark", locale: tapeLang === "ar" ? "ar_AE" : "en"
     });
     box.appendChild(inner); box.appendChild(s); tape.appendChild(box);
   }
@@ -105,7 +108,7 @@
   if (bar && bar.parentNode) {
     news = el("div", "sb-news"); news.hidden = true; news.setAttribute("role", "region"); news.setAttribute("aria-label", TXT[lang()].news);
     var tag = el("span", "sb-tag"); tag.appendChild(el("i")); tag.appendChild(el("span"));
-    news.appendChild(tag); news.appendChild(el("div", "sb-item")); news.appendChild(el("div", "sb-dots"));
+    var inner = el("div", "sb-news-in"); inner.appendChild(tag); inner.appendChild(el("div", "sb-item")); inner.appendChild(el("div", "sb-dots")); news.appendChild(inner);
     bar.parentNode.insertBefore(news, bar);
     news.addEventListener("mouseenter", function () { clearInterval(timer); });
     news.addEventListener("mouseleave", function () { clearInterval(timer); timer = setInterval(function () { if (items.length > 1) { cur++; showNews(true); } }, 7000); });
@@ -114,7 +117,7 @@
   }
 
   /* ---------- 3. skeleton chronograph ---------- */
-  var REG = { fg: [142, 260], rsi: [378, 260], tr: [260, 378] };   /* registers at 9, 3 and 6 o'clock */
+  var REG = { fg: [136, 260], rsi: [384, 260], tr: [260, 384] };   /* registers at 9, 3 and 6 o'clock */
   var WIN = { d1: 225, d7: 315, d30: 135, vol: 45 };               /* small windows between them */
   var built = false, parts = {};
   function gear(cx, cy, r, n, cls) {
@@ -144,7 +147,7 @@
     svg.appendChild(sv("circle", { cx: 260, cy: 260, r: 252, fill: "#0B0C0F", stroke: "rgba(214,186,125,.4)", "stroke-width": 1 }));
     /* the movement showing through: wheels and screws */
     svg.appendChild(gear(196, 330, 66, 30, "a")); svg.appendChild(gear(330, 196, 48, 22, "b")); svg.appendChild(gear(338, 338, 34, 16, "c"));
-    [[118, 196], [402, 196], [260, 448]].forEach(function (p) {
+    [[110, 184], [410, 184]].forEach(function (p) {
       svg.appendChild(sv("circle", { cx: p[0], cy: p[1], r: 4.2, fill: "#0B0C0F", stroke: "rgba(214,186,125,.4)", "stroke-width": 1 }));
       svg.appendChild(sv("path", { d: "M" + (p[0] - 3) + " " + (p[1] - 1.5) + "L" + (p[0] + 3) + " " + (p[1] + 1.5), stroke: "rgba(214,186,125,.5)", "stroke-width": 1 }));
     });
@@ -162,24 +165,24 @@
     /* registers */
     Object.keys(REG).forEach(function (k) {
       var c = REG[k], g = sv("g");
-      g.appendChild(sv("circle", { cx: c[0], cy: c[1], r: 51, fill: "#07080A", stroke: "rgba(214,186,125,.32)", "stroke-width": 1 }));
+      g.appendChild(sv("circle", { cx: c[0], cy: c[1], r: 58, fill: "#07080A", stroke: "rgba(214,186,125,.32)", "stroke-width": 1 }));
       var tk = "";
-      for (var j = 0; j <= 10; j++) { var an = (135 + 27 * j) * Math.PI / 180, r1 = j % 5 ? 46 : 44.5; tk += "M" + f1(c[0] + r1 * Math.cos(an)) + " " + f1(c[1] + r1 * Math.sin(an)) + "L" + f1(c[0] + 49 * Math.cos(an)) + " " + f1(c[1] + 49 * Math.sin(an)); }
+      for (var j = 0; j <= 10; j++) { var an = (135 + 27 * j) * Math.PI / 180, r1 = j % 5 ? 53 : 51.5; tk += "M" + f1(c[0] + r1 * Math.cos(an)) + " " + f1(c[1] + r1 * Math.sin(an)) + "L" + f1(c[0] + 56 * Math.cos(an)) + " " + f1(c[1] + 56 * Math.sin(an)); }
       g.appendChild(sv("path", { d: tk, stroke: "rgba(244,239,230,.3)", "stroke-width": 1 }));
-      g.appendChild(sv("path", { d: arcPath(c[0], c[1], 39), fill: "none", stroke: "rgba(244,239,230,.1)", "stroke-width": 3.5, "stroke-linecap": "round" }));
-      var pa = sv("path", { d: arcPath(c[0], c[1], 39), pathLength: 100, "stroke-dasharray": "0 101", "class": "arc", stroke: "#D6BA7D", "stroke-width": 3.5 });
+      g.appendChild(sv("path", { d: arcPath(c[0], c[1], 45), fill: "none", stroke: "rgba(244,239,230,.1)", "stroke-width": 4, "stroke-linecap": "round" }));
+      var pa = sv("path", { d: arcPath(c[0], c[1], 45), pathLength: 100, "stroke-dasharray": "0 101", "class": "arc", stroke: "#D6BA7D", "stroke-width": 4 });
       g.appendChild(pa);
-      var dot = sv("circle", { r: 3.2, fill: "#F4E3B5", cx: c[0], cy: c[1], opacity: 0 }); g.appendChild(dot);
-      var val = sv("text", { x: c[0], y: c[1] + 11, "text-anchor": "middle", "class": "num", "font-size": 23 }, "—"); g.appendChild(val);
-      var lab = sv("text", { x: c[0], y: c[1] - 13, "text-anchor": "middle", "class": "lab" }, ""); g.appendChild(lab);
+      var dot = sv("circle", { r: 3.6, fill: "#F4E3B5", cx: c[0], cy: c[1], opacity: 0 }); g.appendChild(dot);
+      var val = sv("text", { x: c[0], y: c[1] + 14, "text-anchor": "middle", "class": "num", "font-size": 27 }, "—"); g.appendChild(val);
+      var lab = sv("text", { x: c[0], y: c[1] - 14, "text-anchor": "middle", "class": "lab" }, ""); g.appendChild(lab);
       svg.appendChild(g); parts[k] = { arc: pa, dot: dot, val: val, lab: lab, c: c };
     });
     /* windows */
     Object.keys(WIN).forEach(function (k) {
-      var c = pt(150, WIN[k]), g = sv("g");
-      g.appendChild(sv("rect", { x: f1(c[0] - 33), y: f1(c[1] - 16), width: 66, height: 32, rx: 9, fill: "#07080A", stroke: "rgba(214,186,125,.28)", "stroke-width": 1 }));
+      var c = pt(152, WIN[k]), g = sv("g");
+      g.appendChild(sv("rect", { x: f1(c[0] - 35), y: f1(c[1] - 17), width: 70, height: 34, rx: 9, fill: "#07080A", stroke: "rgba(214,186,125,.28)", "stroke-width": 1 }));
       var lab = sv("text", { x: f1(c[0]), y: f1(c[1] - 4), "text-anchor": "middle", "class": "lab" }, ""); g.appendChild(lab);
-      var val = sv("text", { x: f1(c[0]), y: f1(c[1] + 10.5), "text-anchor": "middle", "font-size": 12.5, "font-weight": 600 }, "—"); g.appendChild(val);
+      var val = sv("text", { x: f1(c[0]), y: f1(c[1] + 11.5), "text-anchor": "middle", "font-size": 13.5, "font-weight": 600 }, "—"); g.appendChild(val);
       svg.appendChild(g); parts[k] = { lab: lab, val: val };
     });
     /* centre and the score marker, driven by the page itself */
@@ -205,7 +208,7 @@
     frac = Math.max(0, Math.min(1, frac));
     p.arc.setAttribute("stroke-dasharray", f1(frac * 100) + " 101"); p.arc.setAttribute("stroke", color || "#D6BA7D");
     var a = (135 + 270 * frac) * Math.PI / 180;
-    p.dot.setAttribute("cx", f1(p.c[0] + 39 * Math.cos(a))); p.dot.setAttribute("cy", f1(p.c[1] + 39 * Math.sin(a))); p.dot.setAttribute("opacity", 1);
+    p.dot.setAttribute("cx", f1(p.c[0] + 45 * Math.cos(a))); p.dot.setAttribute("cy", f1(p.c[1] + 45 * Math.sin(a))); p.dot.setAttribute("opacity", 1);
     p.val.textContent = text;
   }
   function signed(v, dp) { return v == null || !isFinite(v) ? "—" : (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v * 100).toFixed(dp) + "%"; }
