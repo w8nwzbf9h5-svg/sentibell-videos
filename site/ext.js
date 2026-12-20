@@ -97,7 +97,7 @@
   }
   function loadNews() {
     fetch("/news.json", { cache: "no-store" }).then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (j) {
-      var a = (j.items || []).filter(function (x) { return x && typeof x.t === "string" && /^https:\/\//.test(x.u) && x.at > Date.now() - 24 * 3600000; });
+      var a = (j.items || []).filter(function (x) { return x && typeof x.t === "string" && /^https:\/\//.test(x.u) && x.at > Date.now() - 72 * 3600000; });
       a.sort(function (x, y) { return (isHot(y) - isHot(x)) || (y.at - x.at); });
       items = a.slice(0, 8); cur = 0; showNews(false);
     }).catch(function () {});
